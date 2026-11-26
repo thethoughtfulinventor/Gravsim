@@ -73,8 +73,8 @@
                 }
 
                 // Reset acceleration each frame instead of +=
-                bodiesAX[i] = ax;
-                bodiesAY[i] = ay;
+                bodiesAX[i] += ax;
+                bodiesAY[i] += ay;
             }
         }
         function drawBodies() {
