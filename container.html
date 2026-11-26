@@ -24,14 +24,14 @@
         const canvas = document.getElementById("myCanvas");
         const ctx = canvas.getContext("2d");
         const bodies = 10;
-        const bodiesX = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
-        const bodiesY = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
+        const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
+        const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
         const bodiesR = new Int32Array(bodies).map(() => Math.floor(Math.random() * 25));
         const bodiesAX = new Float64Array(bodies).map(() => (Math.random()*10)-5);
         const bodiesAY = new Float64Array(bodies).map(() => (Math.random()*10)-5);
         const bodiesNAX = new Float64Array(bodies);
         const bodiesNAY = new Float64Array(bodies);
-        const k = 6.674*Math.pow(10, -11);
+        const k = 100//6.674*Math.pow(10, -11);
         function add_dots() {
 
         }
