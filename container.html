@@ -82,7 +82,8 @@
                     } else {
                         const newArea = (bodiesR[i] * bodiesR[i]) + (bodiesR[j] * bodiesR[j]);
                         bodiesR[i] = Math.min(80, Math.round(Math.sqrt(newArea))); // Cap radius at 80px
-
+                        bodiesAX[i] = bodiesAX[j]/bodiesR[i];
+                        bodiesAY[i] = bodiesAY[j]/bodiesR[i];
                         // 2. Remove body j and step back the loop index so nothing is skipped
                         removeBody(j);
                         j--;
