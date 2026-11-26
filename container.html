@@ -38,8 +38,8 @@
         }
         function updateMovment() {
             for (let i = 0; i < bodies; i++) {
-                bodiesX[i] = bodiesX[i]+bodiesAX;
-                bodiesY[i] = bodiesY[i]+bodiesAY;
+                bodiesX[i] = bodiesX[i]+bodiesAX[i];
+                bodiesY[i] = bodiesY[i]+bodiesAY[i];
             }
         }
         function drawBodies() {
