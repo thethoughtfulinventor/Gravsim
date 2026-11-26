@@ -23,7 +23,7 @@
     <script>
         const canvas = document.getElementById("myCanvas");
         const ctx = canvas.getContext("2d");
-        const bodies = 10000;
+        let bodies = 10000;
         const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
         const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
         const bodiesR = new Int32Array(bodies).map(() => Math.floor(Math.random() * 25));
@@ -39,6 +39,16 @@
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
         }
+        function removeBody(index) {
+            const lastIndex = bodies - 1;
+            bodiesX[index] = bodiesX[lastIndex];
+            bodiesY[index] = bodiesY[lastIndex];
+            bodiesR[index] = bodiesR[lastIndex];
+            bodiesAX[index] = bodiesAX[lastIndex];
+            bodiesAY[index] = bodiesAY[lastIndex];
+            bodies--;
+        }
+
         function updateMovment() {
             for (let i = 0; i < bodies; i++) {
                 bodiesX[i] = bodiesX[i] + bodiesAX[i];
@@ -69,6 +79,9 @@
 
                         ax += dx * forceFactor;
                         ay += dy * forceFactor;
+                    } else {
+                        bodiesR[i] += bodiesR[j];
+                        removeBody(j);
                     }
                 }
 
