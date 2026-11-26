@@ -25,14 +25,32 @@
         const ctx = canvas.getContext("2d");
         const bodies = 1000;
         const bodiesX = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
-        const bodiesy = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
+        const bodiesY = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
         const bodiesR = new Int32Array(bodies).map(() => Math.floor(Math.random() * 50));
+        const bodiesAX = new Int32Array(bodies).map(() => Math.floor(Math.random() * 2));
+        const bodiesAY = new Int32Array(bodies).map(() => Math.floor(Math.random() * 2));
         function add_dots() {
 
         }
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
+        }
+        function updateMovment() {
+            for (let i = 0; i < bodies; i++) {
+                bodiesX[i] = bodiesX[i]+bodiesAX;
+                bodiesY[i] = bodiesY[i]+bodiesAY;
+            }
+        }
+        function drawBodies() {
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            for (let i = 0; i < bodies; i++) {
+                ctx.moveTo(bodiesX[i] + bodiesR[i], bodiesY[i]);
+                ctx.arc(bodiesX[i], bodiesY[i], bodiesR[i], 0, Math.PI * 2);
+            }
+
+            ctx.fill();
         }
 
         window.addEventListener("resize", resizeCanvas);
@@ -43,16 +61,8 @@
             ctx.fillStyle = "black";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            ctx.fillStyle = 'white';
-            ctx.beginPath();
-
-            for (let i = 0; i < bodies; i++) {
-                ctx.moveTo(bodiesX[i]+bodiesR[i], bodiesy[i]);
-                ctx.arc(bodiesX[i], bodiesy[i], bodiesR[i], 0, Math.PI * 2);
-            }
-            
-            ctx.fill();
-
+            updateMovment();
+            drawBodies();
 
             // 4. Request the next frame
             requestAnimationFrame(mainLoop);
