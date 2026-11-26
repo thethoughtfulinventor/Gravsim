@@ -28,11 +28,19 @@
     draw();
   }
 
-  function draw() {
-    ctx.fillStyle = "lightblue";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  function mainLoop() {
+    requestAnimationFrame(mainLoop);
   }
 
+  function draw() {
+    clear();
+  }
+
+  function clear() {
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  mainLoop();
   // Listen for window resize events and set initial size
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
