@@ -39,7 +39,8 @@
 
         function mainLoop() {
             // 1. Clear the entire canvas before drawing the new frame
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             ctx.fillStyle = 'red';
             ctx.beginPath();
@@ -48,7 +49,7 @@
                 ctx.moveTo(bodiesX[i]+1, bodiesy[i]);
                 ctx.arc(bodiesX[i], bodiesy[i], 1, 0, Math.PI * 2);
             }
-
+            
             ctx.fill();
 
 
