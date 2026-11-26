@@ -26,6 +26,7 @@
         const bodies = 100000;
         const bodiesX = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
         const bodiesy = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
+        const bodiesR = new Int32Array(bodies).map(() => Math.floor(Math.random() * 100));
         function add_dots() {
 
         }
@@ -46,8 +47,8 @@
             ctx.beginPath();
 
             for (let i = 0; i < bodies; i++) {
-                ctx.moveTo(bodiesX[i]+1, bodiesy[i]);
-                ctx.arc(bodiesX[i], bodiesy[i], 1, 0, Math.PI * 2);
+                ctx.moveTo(bodiesX[i]+bodiesR[i], bodiesy[i]);
+                ctx.arc(bodiesX[i], bodiesy[i], bodiesR[i], 0, Math.PI * 2);
             }
             
             ctx.fill();
