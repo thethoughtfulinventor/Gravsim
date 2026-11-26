@@ -27,11 +27,11 @@
         const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
         const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
         const bodiesR = new Int32Array(bodies).map(() => Math.floor(Math.random() * 25));
-        const bodiesAX = new Float64Array(bodies).map(() => (Math.random()*10)-5);
-        const bodiesAY = new Float64Array(bodies).map(() => (Math.random()*10)-5);
+        const bodiesAX = new Float64Array(bodies).map(() => (Math.random()*2)-1);
+        const bodiesAY = new Float64Array(bodies).map(() => (Math.random()*2)-1);
         const bodiesNAX = new Float64Array(bodies);
         const bodiesNAY = new Float64Array(bodies);
-        const k = 100//6.674*Math.pow(10, -11);
+        const k = 5//6.674*Math.pow(10, -11);
         function add_dots() {
 
         }
