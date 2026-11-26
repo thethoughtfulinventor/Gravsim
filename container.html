@@ -47,12 +47,12 @@
         }
         function updateForces() {
             for (let x = 0; x < bodies; x++) {
+                let ax = 0;
+                let ay = 0;
                 for (let x1 = 0; x1 < bodies; x1++) {
                     if(x == x1){
 
                     }else {
-                        let ax = 0;
-                        let ay = 0;
                         const dx = bodiesX[x1]-bodiesX[1];
                         const dy = bodiesX[x1]-bodiesX[1];
                         const D2 = (dx*dx)+(dy*dy);
