@@ -1,22 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* Prevents scrollbars from appearing */
+  }
+  canvas {
+    display: block; /* Removes the tiny bottom whitespace gap */
+  }
+</style>
 </head>
 <body>
 
-    <canvas id="myCanvas" width="200" height="100" style="border:1px solid #000000;">
-        Your browser does not support the HTML canvas tag.
-    </canvas>
+<canvas id="myCanvas"></canvas>
 
+<script>
+  const canvas = document.getElementById("myCanvas");
+  const ctx = canvas.getContext("2d");
 
-    <script>
-        const canvas = document.getElementById("myCanvas");
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "red";
-        ctx.fillRect(0, 0, 150, 75);
-    </script>
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    
+    // Redraw your content here, as resizing clears the canvas
+    draw();
+  }
+
+  function draw() {
+    ctx.fillStyle = "lightblue";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  // Listen for window resize events and set initial size
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+</script>
 
 </body>
 </html>
