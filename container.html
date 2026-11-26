@@ -23,10 +23,10 @@
     <script>
         const canvas = document.getElementById("myCanvas");
         const ctx = canvas.getContext("2d");
-        const bodies = 100;
+        const bodies = 1000;
         const bodiesX = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
         const bodiesy = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
-        const bodiesR = new Int32Array(bodies).map(() => Math.floor(Math.random() * 100));
+        const bodiesR = new Int32Array(bodies).map(() => Math.floor(Math.random() * 50));
         function add_dots() {
 
         }
