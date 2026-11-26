@@ -23,12 +23,15 @@
     <script>
         const canvas = document.getElementById("myCanvas");
         const ctx = canvas.getContext("2d");
-        const bodies = 10000;
+        const bodies = 10;
         const bodiesX = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
         const bodiesY = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
         const bodiesR = new Int32Array(bodies).map(() => Math.floor(Math.random() * 25));
         const bodiesAX = new Int32Array(bodies).map(() => (Math.random()*50)-25);
         const bodiesAY = new Int32Array(bodies).map(() => (Math.random()*50)-25);
+        const bodiesNAX = new Int32Array(bodies);
+        const bodiesNAY = new Int32Array(bodies);
+        const k = 6.674*Math.pow(10, -11)
         function add_dots() {
 
         }
@@ -40,6 +43,27 @@
             for (let i = 0; i < bodies; i++) {
                 bodiesX[i] = bodiesX[i]+bodiesAX[i];
                 bodiesY[i] = bodiesY[i]+bodiesAY[i];
+            }
+        }
+        function updateForces() {
+            for (let i = 0; x < bodies; x++) {
+                for (let i = 0; x1 < bodies; x1++) {
+                    if(x == x1){
+
+                    }else {
+                        let ax = 0;
+                        let ay = 0;
+                        const dx = bodiesX[x1]-bodiesX[1];
+                        const dy = bodiesX[x1]-bodiesX[1];
+                        const D2 = (dx*dx)+(dy*dy);
+                        const inv_h = 1/Math.sqrt(D2);
+                        const inv_h3 = inv_h*inv_h*inv_h;
+                        ax += k*bodiesR[x1]*dx*inv_h3;
+                        ay += k*bodiesR[x1]*dy*inv_h3;
+                    }
+                }
+                bodiesNAX[x] = ax;
+                bodiesNAY[x] = ay;
             }
         }
         function drawBodies() {
