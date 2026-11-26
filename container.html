@@ -84,7 +84,7 @@
             // 1. Clear the entire canvas before drawing the new frame
             ctx.fillStyle = "black";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+            updateForces();
             updateMovment();
             drawBodies();
 
