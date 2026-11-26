@@ -46,30 +46,35 @@
             }
         }
         function updateForces() {
-            for (let x = 0; x < bodies; x++) {
+            for (let i = 0; i < bodies; i++) {
                 let ax = 0;
                 let ay = 0;
-                for (let x1 = 0; x1 < bodies; x1++) {
-                    if (x == x1) {
 
-                    } else {
-                        const dx = bodiesX[x1] - bodiesX[x];
-                        const dy = bodiesY[x1] - bodiesY[x];
-                        const D2 = (dx * dx) + (dy * dy);
-                        if (bodiesR[x] + bodiesR[x1] <= Math.sqrt(D2)) {
-                            console.log("collision");
-                        }
-                        else {
-                            const inv_h = 1 / Math.sqrt(D2);
-                            const inv_h3 = inv_h * inv_h * inv_h;
-                            ax += k * bodiesR[x1] * dx * inv_h3;
-                            ay += k * bodiesR[x1] * dy * inv_h3;
-                        }
+                for (let j = 0; j < bodies; j++) {
+                    if (i === j) continue;
+
+                    const dx = bodiesX[j] - bodiesX[i];
+                    const dy = bodiesY[j] - bodiesY[i];
+                    const distSq = dx * dx + dy * dy;
+                    const minDist = bodiesR[i] + bodiesR[j];
+
+                    // Only apply gravity when bodies are NOT overlapping
+                    if (distSq > minDist * minDist) {
+                        const dist = Math.sqrt(distSq);
+                        const invDist3 = 1 / (distSq * dist); // Equivalent to 1 / d^3
+
+                        // Using radius squared as a proxy for 2D mass
+                        const massJ = bodiesR[j] * bodiesR[j];
+                        const forceFactor = k * massJ * invDist3;
+
+                        ax += dx * forceFactor;
+                        ay += dy * forceFactor;
                     }
                 }
-                bodiesAX[x] += ax;
-                bodiesAY[x] += ay;
-                console.log(bodiesAX[x] + " " + bodiesAY[x]);
+
+                // Reset acceleration each frame instead of +=
+                bodiesAX[i] = ax;
+                bodiesAY[i] = ay;
             }
         }
         function drawBodies() {
