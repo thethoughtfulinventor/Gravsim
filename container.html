@@ -27,8 +27,8 @@
         const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
         const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
         const bodiesR = new Int32Array(bodies).map(() => Math.floor(Math.random() * 25));
-        const bodiesAX = new Float64Array(bodies).map(() => (Math.random()*2)-1);
-        const bodiesAY = new Float64Array(bodies).map(() => (Math.random()*2)-1);
+        const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 2) - 1);
+        const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 2) - 1);
         const bodiesNAX = new Float64Array(bodies);
         const bodiesNAY = new Float64Array(bodies);
         const k = 100//6.674*Math.pow(10, -11);
@@ -41,8 +41,8 @@
         }
         function updateMovment() {
             for (let i = 0; i < bodies; i++) {
-                bodiesX[i] = bodiesX[i]+bodiesAX[i];
-                bodiesY[i] = bodiesY[i]+bodiesAY[i];
+                bodiesX[i] = bodiesX[i] + bodiesAX[i];
+                bodiesY[i] = bodiesY[i] + bodiesAY[i];
             }
         }
         function updateForces() {
@@ -50,16 +50,21 @@
                 let ax = 0;
                 let ay = 0;
                 for (let x1 = 0; x1 < bodies; x1++) {
-                    if(x == x1){
+                    if (x == x1) {
 
-                    }else {
-                        const dx = bodiesX[x1]-bodiesX[x];
-                        const dy = bodiesY[x1]-bodiesY[x];
-                        const D2 = (dx*dx)+(dy*dy);
-                        const inv_h = 1/Math.sqrt(D2);
-                        const inv_h3 = inv_h*inv_h*inv_h;
-                        ax += k*bodiesR[x1]*dx*inv_h3;
-                        ay += k*bodiesR[x1]*dy*inv_h3;
+                    } else {
+                        const dx = bodiesX[x1] - bodiesX[x];
+                        const dy = bodiesY[x1] - bodiesY[x];
+                        const D2 = (dx * dx) + (dy * dy);
+                        if (bodiesR[x] + bodiesR[x1] <= math.sqrt(D2)) {
+                            console.log("collision");
+                        }
+                        else {
+                            const inv_h = 1 / Math.sqrt(D2);
+                            const inv_h3 = inv_h * inv_h * inv_h;
+                            ax += k * bodiesR[x1] * dx * inv_h3;
+                            ay += k * bodiesR[x1] * dy * inv_h3;
+                        }
                     }
                 }
                 bodiesAX[x] += ax;
