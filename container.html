@@ -26,27 +26,19 @@
         let bodies = 5000;
         const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
         const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
-        const bodiesR = new Float64Array(bodies).map(() => Math.random()*5)
+        const bodiesM = new Float64Array(bodies).map(() => Math.random()*5)
         const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 2) - 1);
         const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 2) - 1);
         const bodiesNAX = new Float64Array(bodies);
         const bodiesNAY = new Float64Array(bodies);
         const k = 1//6.674*Math.pow(10, -11);
+        const inv_pi = 1/Math.PI;
         function add_dots() {
 
         }
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
-        }
-        function removeBody(index) {
-            const lastIndex = bodies - 1;
-            bodiesX[index] = bodiesX[lastIndex];
-            bodiesY[index] = bodiesY[lastIndex];
-            bodiesR[index] = bodiesR[lastIndex];
-            bodiesAX[index] = bodiesAX[lastIndex];
-            bodiesAY[index] = bodiesAY[lastIndex];
-            bodies--;
         }
 
         function updateMovment() {
@@ -66,27 +58,16 @@
                     const dx = bodiesX[j] - bodiesX[i];
                     const dy = bodiesY[j] - bodiesY[i];
                     const distSq = dx * dx + dy * dy;
-                    const minDist = bodiesR[i] + bodiesR[j];
+                    const minDist = bodiesM[i] + bodiesM[j];
 
                     // Only apply gravity when bodies are NOT overlapping
                     if (distSq > minDist * minDist) {
                         const dist = Math.sqrt(distSq);
                         const invDist3 = 1 / (distSq * dist); // Equivalent to 1 / d^3
-
-                        // Using radius squared as a proxy for 2D mass
-                        const massJ = bodiesR[j] * bodiesR[j];
-                        const forceFactor = k * massJ * invDist3;
+                        const forceFactor = k * bodiesM[j] * invDist3;
 
                         ax += dx * forceFactor;
                         ay += dy * forceFactor;
-                    } else {
-                        const newArea = (bodiesR[i] * bodiesR[i]) + (bodiesR[j] * bodiesR[j]);
-                        bodiesR[i] = Math.min(80, Math.round(Math.sqrt(newArea))); // Cap radius at 80px
-                        bodiesAX[i] = bodiesAX[j]/bodiesR[i];
-                        bodiesAY[i] = bodiesAY[j]/bodiesR[i];
-                        // 2. Remove body j and step back the loop index so nothing is skipped
-                        removeBody(j);
-                        j--;
                     }
                 }
 
@@ -99,8 +80,8 @@
             ctx.fillStyle = 'white';
             ctx.beginPath();
             for (let i = 0; i < bodies; i++) {
-                ctx.moveTo(bodiesX[i] + bodiesR[i], bodiesY[i]);
-                ctx.arc(bodiesX[i], bodiesY[i], bodiesR[i], 0, Math.PI * 2);
+                ctx.moveTo(bodiesX[i] + Math.sqrt([i]*inv_pi), bodiesY[i]);
+                ctx.arc(bodiesX[i], bodiesY[i], Math.sqrt([i]*inv_pi), 0, Math.PI * 2);
             }
 
             ctx.fill();
