@@ -1,54 +1,65 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-<style>
-  html, body {
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-  }
-  canvas {
-    display: block;
-  }
-</style>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
 </head>
+
 <body>
 
-<canvas id="myCanvas"></canvas>
+    <canvas id="myCanvas"></canvas>
 
-<script>
-  const canvas = document.getElementById("myCanvas");
-  const ctx = canvas.getContext("2d");
-    const bodies = 1000;
-    const bodiesX = new Int32Array(bodies).map(() => Math.floor(Math.random() * canvas.width));
-    const bodiesy = new Int32Array(bodies).map(() => Math.floor(Math.random() * canvas.height));
-    function add_dots() {
+    <script>
+        const canvas = document.getElementById("myCanvas");
+        const ctx = canvas.getContext("2d");
+        const bodies = 1000;
+        const bodiesX = new Int32Array(bodies).map(() => Math.floor(Math.random() * canvas.width));
+        const bodiesy = new Int32Array(bodies).map(() => Math.floor(Math.random() * canvas.height));
+        function add_dots() {
 
-    }
-  function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
+        }
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
 
-  window.addEventListener("resize", resizeCanvas);
-  resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
 
-  function mainLoop() {
-    // 1. Clear the entire canvas before drawing the new frame
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+        function mainLoop() {
+            // 1. Clear the entire canvas before drawing the new frame
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    for (let i = 0; i < bodies; i++) {
-        console.log(bodiesX[i] + "," + bodiesy[i]);
-    }
+            ctx.fillStyle = 'red';
+            ctx.beginPath();
+
+            for (let i = 0; i < bodies; i++) {
+                ctx.moveTo(bodiesX[i]+10, bodiesy[i]);
+                ctx.arc(bodiesX[i], bodiesy[i], 10, 0, Math.PI * 2);
+            }
+
+            ctx.fill();
 
 
-    // 4. Request the next frame
-    requestAnimationFrame(mainLoop);
-  }
+            // 4. Request the next frame
+            requestAnimationFrame(mainLoop);
+        }
 
-  // Start the loop
-  mainLoop();
-</script>
+        // Start the loop
+        mainLoop();
+    </script>
 
 </body>
+
 </html>
