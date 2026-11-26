@@ -62,8 +62,8 @@
                         ay += k*bodiesR[x1]*dy*inv_h3;
                     }
                 }
-                bodiesNAX[x] = ax;
-                bodiesNAY[x] = ay;
+                bodiesAX[x] += ax;
+                bodiesAY[x] += ay;
             }
         }
         function drawBodies() {
