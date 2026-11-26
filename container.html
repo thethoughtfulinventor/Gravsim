@@ -24,8 +24,8 @@
         const canvas = document.getElementById("myCanvas");
         const ctx = canvas.getContext("2d");
         const bodies = 1000;
-        const bodiesX = new Int32Array(bodies).map(() => Math.floor(Math.random() * canvas.width));
-        const bodiesy = new Int32Array(bodies).map(() => Math.floor(Math.random() * canvas.height));
+        const bodiesX = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
+        const bodiesy = new Int32Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
         function add_dots() {
 
         }
@@ -45,8 +45,8 @@
             ctx.beginPath();
 
             for (let i = 0; i < bodies; i++) {
-                ctx.moveTo(bodiesX[i]+10, bodiesy[i]);
-                ctx.arc(bodiesX[i], bodiesy[i], 10, 0, Math.PI * 2);
+                ctx.moveTo(bodiesX[i]+1, bodiesy[i]);
+                ctx.arc(bodiesX[i], bodiesy[i], 1, 0, Math.PI * 2);
             }
 
             ctx.fill();
