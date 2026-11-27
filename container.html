@@ -23,7 +23,7 @@
     <script>
         const canvas = document.getElementById("myCanvas");
         const ctx = canvas.getContext("2d");
-        let bodies = 1000;
+        let bodies = 100;
         const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
         const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
         const bodiesM = new Float64Array(bodies).map(() => Math.random() * 50);
@@ -31,7 +31,7 @@
         const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 2) - 1);
         const bodiesNAX = new Float64Array(bodies);
         const bodiesNAY = new Float64Array(bodies);
-        let k = 1//6.674 * Math.pow(10, -11);
+        let k = .1//6.674 * Math.pow(10, -11);
         const inv_pi = 1 / Math.PI;
 
         const camera = {
