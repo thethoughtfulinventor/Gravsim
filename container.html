@@ -23,9 +23,9 @@
     <script>
         const canvas = document.getElementById("myCanvas");
         const ctx = canvas.getContext("2d");
-        let bodies = 1000;
-        const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
-        const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
+        let bodies = 100000;
+        const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth*100));
+        const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight*100));
         const bodiesM = new Float64Array(bodies).map(() => Math.random() * 50);
         const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 2) - 1);
         const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 2) - 1);
