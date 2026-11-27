@@ -80,7 +80,9 @@
                     const dx = bodiesX[j] - bodiesX[i];
                     const dy = bodiesY[j] - bodiesY[i];
                     const distSq = dx * dx + dy * dy;
-                    const minDist = bodiesM[i] + bodiesM[j];
+                    const rI = Math.sqrt(bodiesM[i] * inv_pi);
+                    const rJ = Math.sqrt(bodiesM[j] * inv_pi);
+                    const minDist = rI + rJ;
 
                     // Only apply gravity when bodies are NOT overlapping
                     if (distSq > minDist * minDist) {
@@ -90,7 +92,7 @@
 
                         ax += dx * forceFactor;
                         ay += dy * forceFactor;
-                    }else{
+                    } else {
                         bodiesAX[i] += bodiesAX[j];
                         bodiesAY[i] += bodiesAY[j];
                         bodiesM[i] += bodiesM[j];
