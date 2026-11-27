@@ -23,7 +23,7 @@
     <script>
         const canvas = document.getElementById("myCanvas");
         const ctx = canvas.getContext("2d");
-        let bodies = 100;
+        let bodies = 1000;
         const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
         const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
         const bodiesM = new Float64Array(bodies).map(() => Math.random() * 50);
