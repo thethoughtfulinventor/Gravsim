@@ -93,8 +93,9 @@
                         ax += dx * forceFactor;
                         ay += dy * forceFactor;
                     } else {
-                        bodiesAX[i] += bodiesAX[j];
-                        bodiesAY[i] += bodiesAY[j];
+                        let a = 1/bodiesM[i]
+                        bodiesAX[i] += bodiesAX[j]*a;
+                        bodiesAY[i] += bodiesAY[j]*a;
                         bodiesM[i] += bodiesM[j];
                         removeBodyAt(j);
                     }
