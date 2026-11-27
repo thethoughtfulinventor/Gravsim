@@ -31,8 +31,14 @@
         const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * .25) - .125);
         const bodiesNAX = new Float64Array(bodies);
         const bodiesNAY = new Float64Array(bodies);
-        let k = 6.674*Math.pow(10, -11);
-        const inv_pi = 1/Math.PI;
+        let k = 6.674 * Math.pow(10, -11);
+        const inv_pi = 1 / Math.PI;
+        const camera = {
+            x: 0,
+            y: 0,
+            zoom: 1
+        };
+
         function add_dots() {
 
         }
@@ -46,6 +52,10 @@
                 bodiesX[i] = bodiesX[i] + bodiesAX[i];
                 bodiesY[i] = bodiesY[i] + bodiesAY[i];
             }
+        }
+
+        function buildtree() {
+
         }
         function updateForces() {
             for (let i = 0; i < bodies; i++) {
@@ -77,15 +87,32 @@
             }
         }
         function drawBodies() {
+            ctx.save();
+            ctx.translate(camera.x, camera.y);
+            ctx.scale(camera.zoom, camera.zoom);
+
             ctx.fillStyle = 'white';
             ctx.beginPath();
             for (let i = 0; i < bodies; i++) {
-                ctx.moveTo(bodiesX[i] + Math.sqrt(bodiesM[i]*inv_pi), bodiesY[i]);
-                ctx.arc(bodiesX[i], bodiesY[i], Math.sqrt(bodiesM[i]*inv_pi), 0, Math.PI * 2);
+                ctx.moveTo(bodiesX[i] + Math.sqrt(bodiesM[i] * inv_pi), bodiesY[i]);
+                ctx.arc(bodiesX[i], bodiesY[i], Math.sqrt(bodiesM[i] * inv_pi), 0, Math.PI * 2);
             }
-
             ctx.fill();
+
+            ctx.restore();
         }
+
+        canvas.addEventListener("wheel", (e) => {
+            e.preventDefault();
+
+            const zoomFactor = Math.exp((e.deltaY < 0 ? 1 : -1) * 0.1);
+            const mouseWorldX = (e.clientX - camera.x) / camera.zoom;
+            const mouseWorldY = (e.clientY - camera.y) / camera.zoom;
+
+            camera.zoom = Math.min(Math.max(camera.zoom * zoomFactor, 0.05), 50);
+            camera.x = e.clientX - mouseWorldX * camera.zoom;
+            camera.y = e.clientY - mouseWorldY * camera.zoom;
+        }, {passive: false});
 
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
