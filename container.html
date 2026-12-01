@@ -157,7 +157,7 @@
                     const dy = bodiesY[j] - bodiesY[i];
                     const distSq = dx * dx + dy * dy;
                     const dist = Math.sqrt(distSq);
-                    const rJ = Math.sqrt(bodiesM[j] * inv_pi);
+                    let rJ = Math.sqrt(bodiesM[j] * inv_pi);
 
                     if (dist > rI + rJ) {
                         const invDist3 = 1 / distSq;
@@ -175,6 +175,7 @@
                         bodiesAY[i] = (bodiesAY[i] * mI + bodiesAY[j] * mJ) / totalMass;
 
                         bodiesM[i] = totalMass;
+                        rI = Math.sqrt(totalMass * inv_pi); // Update radius for remaining checks
 
                         removeBodyAt(j);
                     }
