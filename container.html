@@ -165,9 +165,19 @@
                         ax += dx * forceFactor;
                         ay += dy * forceFactor;
                     } else {
-                        bodiesAX[i] = (bodiesAX[i] * bodiesM[i] + bodiesAX[j] * bodiesM[j]) / (bodiesM[i] + bodiesM[j]);
-                        bodiesAY[i] = (bodiesAY[i] * bodiesM[i] + bodiesAY[j] * bodiesM[j]) / (bodiesM[i] + bodiesM[j]);
-                        bodiesM[i] += bodiesM[j];
+                        const mI = bodiesM[i];
+                        const mJ = bodiesM[j];
+                        const totalMass = mI + mJ;
+
+                        bodiesX[i] = (bodiesX[i] * mI + bodiesX[j] * mJ) / totalMass;
+                        bodiesY[i] = (bodiesY[i] * mI + bodiesY[j] * mJ) / totalMass;
+                        bodiesAX[i] = (bodiesAX[i] * mI + bodiesAX[j] * mJ) / totalMass;
+                        bodiesAY[i] = (bodiesAY[i] * mI + bodiesAY[j] * mJ) / totalMass;
+
+                        bodiesM[i] = totalMass;
+                        rI = Math.sqrt(totalMass * inv_pi); // Update radius for remaining checks
+
+                        removeBodyAt(j);
                         removeBodyAt(j);
                         j--; // Re-check index j since a new body was swapped into it
                     }
