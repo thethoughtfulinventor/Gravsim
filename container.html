@@ -92,12 +92,11 @@
         // --- 2. Simulation Data ---
         let bodies = 4000;
         const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth * 2));
-        const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight * 2));
+        const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight * 2) );
 
         const bodiesM = new Float64Array(bodies).map(() => 100);
-        const bodiesVX = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.25);
-        const bodiesVY = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.25);
-
+        const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.25);
+        const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.25);
 
         let k = 6.674 * Math.pow(10, -11);
         const inv_pi = 1 / Math.PI;
