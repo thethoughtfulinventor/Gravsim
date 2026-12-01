@@ -92,14 +92,14 @@
         // --- 2. Simulation Data ---
         let bodies = 4000;
         const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth * 6));
-        const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight * 6) );
+        const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight * 6));
 
         const bodiesM = new Float64Array(bodies).map(() => 100);
         const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.25);
         const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.25);
 
-        bodiesX[0] = window.innerWidth*3;
-        bodiesY[0] =  window.innerHeight*3;
+        bodiesX[0] = window.innerWidth * 3;
+        bodiesY[0] = window.innerHeight * 3;
         bodiesAX[0] = 0;
         bodiesAY[0] = 0;
         bodiesM[0] = 500000;
@@ -165,16 +165,11 @@
                         ax += dx * forceFactor;
                         ay += dy * forceFactor;
                     } else {
-                        if (bodiesM[i] > bodiesM[j]) {
-                            bodiesAX[i] += bodiesAX[j] / bodiesM[i];
-                            bodiesAY[i] += bodiesAY[j] / bodiesM[i];
-                            removeBodyAt(j);
-                        } else {
-                            bodiesAX[j] += bodiesAX[i] / bodiesM[j];
-                            bodiesAY[j] += bodiesAY[i] / bodiesM[j];
-                            removeBodyAt(i);
-                        }
+                        bodiesAX[i] = (bodiesAX[i] * bodiesM[i] + bodiesAX[j] * bodiesM[j]) / (bodiesM[i] + bodiesM[j]);
+                        bodiesAY[i] = (bodiesAY[i] * bodiesM[i] + bodiesAY[j] * bodiesM[j]) / (bodiesM[i] + bodiesM[j]);
                         bodiesM[i] += bodiesM[j];
+                        removeBodyAt(j);
+                        j--; // Re-check index j since a new body was swapped into it
                     }
                 }
                 bodiesAX[i] += ax;
