@@ -86,7 +86,7 @@
     const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.125);
     const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.125);
 
-    let k = .005//6.674 * Math.pow(10, -11);
+    let k = 6.674 * Math.pow(10, -11);
     const inv_pi = 1 / Math.PI;
     const camera = { x: 0, y: 0, zoom: 1 };
 
