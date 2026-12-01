@@ -98,11 +98,11 @@
         const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.25);
         const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.25);
 
-        bodiesX[0] = window.innerWidth;
-        bodiesY[0] =  window.innerHeight;
+        bodiesX[0] = window.innerWidth*3;
+        bodiesY[0] =  window.innerHeight*3;
         bodiesAX[0] = 0;
         bodiesAY[0] = 0;
-        bodiesM[0] = 5000;
+        bodiesM[0] = 500000;
 
         let k = 6.674 * Math.pow(10, -11);
         const inv_pi = 1 / Math.PI;
