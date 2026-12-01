@@ -1,23 +1,34 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-  <style>
-    html, body { margin: 0; padding: 0; overflow: hidden; background: black; }
-    canvas { display: block; }
-  </style>
+    <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: black;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
 </head>
+
 <body>
-  <canvas id="myCanvas"></canvas>
-  <script>
-    const canvas = document.getElementById("myCanvas");
-    const gl = canvas.getContext("webgl");
+    <canvas id="myCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById("myCanvas");
+        const gl = canvas.getContext("webgl");
 
-    if (!gl) {
-      alert("WebGL not supported");
-    }
+        if (!gl) {
+            alert("WebGL not supported");
+        }
 
-    // --- 1. Shaders ---
-    const vsSource = `
+        // --- 1. Shaders ---
+        const vsSource = `
       attribute vec2 a_position;
       attribute float a_radius;
 
@@ -49,7 +60,7 @@
       }
     `;
 
-    const fsSource = `
+        const fsSource = `
       precision mediump float;
 
       void main() {
@@ -65,149 +76,156 @@
       }
     `;
 
-    function createShader(gl, type, source) {
-      const shader = gl.createShader(type);
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      return shader;
-    }
-
-    const program = gl.createProgram();
-    gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
-    gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
-    gl.linkProgram(program);
-    gl.useProgram(program);
-
-    // --- 2. Simulation Data ---
-    let bodies = 4000;
-    const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
-    const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
-    const bodiesM = new Float64Array(bodies).map(() => 100);
-    const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.125);
-    const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.125);
-
-    let k = 6.674 * Math.pow(10, -11);
-    const inv_pi = 1 / Math.PI;
-    const camera = { x: 0, y: 0, zoom: 1 };
-
-    // --- 3. WebGL Buffers & Locations ---
-    // Interleaved Float32Array for GPU: [x0, y0, radius0, x1, y1, radius1, ...]
-    const gpuData = new Float32Array(bodies * 3);
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-
-    const posLoc = gl.getAttribLocation(program, "a_position");
-    const radLoc = gl.getAttribLocation(program, "a_radius");
-
-    gl.enableVertexAttribArray(posLoc);
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 12, 0); // 2 floats, stride 12 bytes, offset 0
-
-    gl.enableVertexAttribArray(radLoc);
-    gl.vertexAttribPointer(radLoc, 1, gl.FLOAT, false, 12, 8); // 1 float, stride 12 bytes, offset 8
-
-    const resLoc = gl.getUniformLocation(program, "u_resolution");
-    const camLoc = gl.getUniformLocation(program, "u_camera");
-    const zoomLoc = gl.getUniformLocation(program, "u_zoom");
-
-    // --- 4. Simulation & Helper Functions ---
-    function removeBodyAt(i) {
-      bodies--;
-      if (i !== bodies) {
-        bodiesX[i] = bodiesX[bodies];
-        bodiesY[i] = bodiesY[bodies];
-        bodiesM[i] = bodiesM[bodies];
-        bodiesAX[i] = bodiesAX[bodies];
-        bodiesAY[i] = bodiesAY[bodies];
-      }
-    }
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      gl.viewport(0, 0, canvas.width, canvas.height);
-    }
-
-    function updateForces() {
-      for (let i = 0; i < bodies; i++) {
-        let ax = 0;
-        let ay = 0;
-        const rI = Math.sqrt(bodiesM[i] * inv_pi);
-
-        for (let j = 0; j < bodies; j++) {
-          if (i === j) continue;
-          const dx = bodiesX[j] - bodiesX[i];
-          const dy = bodiesY[j] - bodiesY[i];
-          const distSq = dx * dx + dy * dy;
-          const dist = Math.sqrt(distSq);
-          const rJ = Math.sqrt(bodiesM[j] * inv_pi);
-
-          if (dist > rI + rJ) {
-            const invDist3 = 1 / distSq;
-            const forceFactor = k * bodiesM[j] * invDist3;
-            ax += dx * forceFactor;
-            ay += dy * forceFactor;
-          } else {
-            bodiesM[i] += bodiesM[j];
-            bodiesAX[i] += bodiesAX[j]/bodiesM[i];
-            bodiesAY[i] += bodiesAY[j]/bodiesM[i];
-            removeBodyAt(j);
-          }
+        function createShader(gl, type, source) {
+            const shader = gl.createShader(type);
+            gl.shaderSource(shader, source);
+            gl.compileShader(shader);
+            return shader;
         }
-        bodiesAX[i] += ax;
-        bodiesAY[i] += ay;
-      }
-    }
 
-    function updateMovement() {
-      for (let i = 0; i < bodies; i++) {
-        bodiesX[i] += bodiesAX[i];
-        bodiesY[i] += bodiesAY[i];
-      }
-    }
+        const program = gl.createProgram();
+        gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vsSource));
+        gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fsSource));
+        gl.linkProgram(program);
+        gl.useProgram(program);
 
-    function drawBodies() {
-      // Pack Float64 physics arrays into Float32 GPU buffer
-      for (let i = 0; i < bodies; i++) {
-        const idx = i * 3;
-        gpuData[idx] = bodiesX[i];
-        gpuData[idx + 1] = bodiesY[i];
-        gpuData[idx + 2] = Math.sqrt(bodiesM[i] * inv_pi);
-      }
+        // --- 2. Simulation Data ---
+        let bodies = 4000;
+        const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
+        const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
+        const bodiesM = new Float64Array(bodies).map(() => 100);
+        const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.125);
+        const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.125);
 
-      gl.clearColor(0.0, 0.0, 0.0, 1.0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+        let k = 6.674 * Math.pow(10, -11);
+        const inv_pi = 1 / Math.PI;
+        const camera = {x: 0, y: 0, zoom: 1};
 
-      gl.uniform2f(resLoc, canvas.width, canvas.height);
-      gl.uniform2f(camLoc, camera.x, camera.y);
-      gl.uniform1f(zoomLoc, camera.zoom);
+        // --- 3. WebGL Buffers & Locations ---
+        // Interleaved Float32Array for GPU: [x0, y0, radius0, x1, y1, radius1, ...]
+        const gpuData = new Float32Array(bodies * 3);
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
 
-      // Upload active slice of bodies to GPU
-      gl.bufferData(gl.ARRAY_BUFFER, gpuData.subarray(0, bodies * 3), gl.DYNAMIC_DRAW);
-      gl.drawArrays(gl.POINTS, 0, bodies);
-    }
+        const posLoc = gl.getAttribLocation(program, "a_position");
+        const radLoc = gl.getAttribLocation(program, "a_radius");
 
-    // --- 5. Events & Loop ---
-    canvas.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      const zoomFactor = Math.exp((e.deltaY < 0 ? 1 : -1) * 0.1);
-      const mouseWorldX = (e.clientX - camera.x) / camera.zoom;
-      const mouseWorldY = (e.clientY - camera.y) / camera.zoom;
-      camera.zoom = Math.min(Math.max(camera.zoom * zoomFactor, 0.05), 50);
-      camera.x = e.clientX - mouseWorldX * camera.zoom;
-      camera.y = e.clientY - mouseWorldY * camera.zoom;
-    }, { passive: false });
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 12, 0); // 2 floats, stride 12 bytes, offset 0
 
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
+        gl.enableVertexAttribArray(radLoc);
+        gl.vertexAttribPointer(radLoc, 1, gl.FLOAT, false, 12, 8); // 1 float, stride 12 bytes, offset 8
 
-    function mainLoop() {
-      updateForces();
-      updateMovement();
-      drawBodies();
-      requestAnimationFrame(mainLoop);
-    }
+        const resLoc = gl.getUniformLocation(program, "u_resolution");
+        const camLoc = gl.getUniformLocation(program, "u_camera");
+        const zoomLoc = gl.getUniformLocation(program, "u_zoom");
 
-    mainLoop();
-  </script>
+        // --- 4. Simulation & Helper Functions ---
+        function removeBodyAt(i) {
+            bodies--;
+            if (i !== bodies) {
+                bodiesX[i] = bodiesX[bodies];
+                bodiesY[i] = bodiesY[bodies];
+                bodiesM[i] = bodiesM[bodies];
+                bodiesAX[i] = bodiesAX[bodies];
+                bodiesAY[i] = bodiesAY[bodies];
+            }
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+
+        function updateForces() {
+            for (let i = 0; i < bodies; i++) {
+                let ax = 0;
+                let ay = 0;
+                const rI = Math.sqrt(bodiesM[i] * inv_pi);
+
+                for (let j = 0; j < bodies; j++) {
+                    if (i === j) continue;
+                    const dx = bodiesX[j] - bodiesX[i];
+                    const dy = bodiesY[j] - bodiesY[i];
+                    const distSq = dx * dx + dy * dy;
+                    const dist = Math.sqrt(distSq);
+                    const rJ = Math.sqrt(bodiesM[j] * inv_pi);
+
+                    if (dist > rI + rJ) {
+                        const invDist3 = 1 / distSq;
+                        const forceFactor = k * bodiesM[j] * invDist3;
+                        ax += dx * forceFactor;
+                        ay += dy * forceFactor;
+                    } else {
+                        if (bodiesM[i] > bodiesM[j]) {
+                            bodiesAX[i] += bodiesAX[j] / bodiesM[i];
+                            bodiesAY[i] += bodiesAY[j] / bodiesM[i];
+                            removeBodyAt(j);
+                        } else {
+                            bodiesAX[j] += bodiesAX[i] / bodiesM[j];
+                            bodiesAY[j] += bodiesAY[i] / bodiesM[j];
+                            removeBodyAt(i);
+                        }
+                        bodiesM[i] += bodiesM[j];
+                    }
+                }
+                bodiesAX[i] += ax;
+                bodiesAY[i] += ay;
+            }
+        }
+
+        function updateMovement() {
+            for (let i = 0; i < bodies; i++) {
+                bodiesX[i] += bodiesAX[i];
+                bodiesY[i] += bodiesAY[i];
+            }
+        }
+
+        function drawBodies() {
+            // Pack Float64 physics arrays into Float32 GPU buffer
+            for (let i = 0; i < bodies; i++) {
+                const idx = i * 3;
+                gpuData[idx] = bodiesX[i];
+                gpuData[idx + 1] = bodiesY[i];
+                gpuData[idx + 2] = Math.sqrt(bodiesM[i] * inv_pi);
+            }
+
+            gl.clearColor(0.0, 0.0, 0.0, 1.0);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+
+            gl.uniform2f(resLoc, canvas.width, canvas.height);
+            gl.uniform2f(camLoc, camera.x, camera.y);
+            gl.uniform1f(zoomLoc, camera.zoom);
+
+            // Upload active slice of bodies to GPU
+            gl.bufferData(gl.ARRAY_BUFFER, gpuData.subarray(0, bodies * 3), gl.DYNAMIC_DRAW);
+            gl.drawArrays(gl.POINTS, 0, bodies);
+        }
+
+        // --- 5. Events & Loop ---
+        canvas.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            const zoomFactor = Math.exp((e.deltaY < 0 ? 1 : -1) * 0.1);
+            const mouseWorldX = (e.clientX - camera.x) / camera.zoom;
+            const mouseWorldY = (e.clientY - camera.y) / camera.zoom;
+            camera.zoom = Math.min(Math.max(camera.zoom * zoomFactor, 0.05), 50);
+            camera.x = e.clientX - mouseWorldX * camera.zoom;
+            camera.y = e.clientY - mouseWorldY * camera.zoom;
+        }, {passive: false});
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        function mainLoop() {
+            updateForces();
+            updateMovement();
+            drawBodies();
+            requestAnimationFrame(mainLoop);
+        }
+
+        mainLoop();
+    </script>
 </body>
+
 </html>
