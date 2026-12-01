@@ -149,7 +149,7 @@
             for (let i = 0; i < bodies; i++) {
                 let ax = 0;
                 let ay = 0;
-                const rI = Math.sqrt(bodiesM[i] * inv_pi);
+                let rI = Math.sqrt(bodiesM[i] * inv_pi);
 
                 for (let j = 0; j < bodies; j++) {
                     if (i === j) continue;
@@ -157,7 +157,7 @@
                     const dy = bodiesY[j] - bodiesY[i];
                     const distSq = dx * dx + dy * dy;
                     const dist = Math.sqrt(distSq);
-                    let rJ = Math.sqrt(bodiesM[j] * inv_pi);
+                    const rJ = Math.sqrt(bodiesM[j] * inv_pi);
 
                     if (dist > rI + rJ) {
                         const invDist3 = 1 / distSq;
