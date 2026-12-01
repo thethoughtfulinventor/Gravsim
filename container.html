@@ -83,7 +83,7 @@
                     const dist = Math.sqrt(distSq);
                     // Only apply gravity when bodies are NOT overlapping
                     if (dist > Math.sqrt(bodiesM[i] * inv_pi) + Math.sqrt(bodiesM[j] * inv_pi)) {
-                        const invDist3 = 1 / (distSq * dist); // Equivalent to 1 / d^3
+                        const invDist3 = 1 / (distSq); // Equivalent to 1 / d^3
                         const forceFactor = k * bodiesM[j] * invDist3;
 
                         ax += dx * forceFactor;
