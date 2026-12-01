@@ -91,8 +91,8 @@
                         const invDist3 = 1 / (dist); // Equivalent to 1 / d^3
                         const forceFactor = k * bodiesM[j] * invDist3;
 
-                        ax += dx * forceFactor;
-                        ay += dy * forceFactor;
+                        ax += (1/dx) * forceFactor;
+                        ay += (1/dy) * forceFactor;
                     } else {
                         
                     }
