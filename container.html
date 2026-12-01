@@ -175,11 +175,8 @@
                         bodiesAY[i] = (bodiesAY[i] * mI + bodiesAY[j] * mJ) / totalMass;
 
                         bodiesM[i] = totalMass;
-                        rI = Math.sqrt(totalMass * inv_pi); // Update radius for remaining checks
 
                         removeBodyAt(j);
-                        removeBodyAt(j);
-                        j--; // Re-check index j since a new body was swapped into it
                     }
                 }
                 bodiesAX[i] += ax;
