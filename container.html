@@ -91,8 +91,8 @@
 
         // --- 2. Simulation Data ---
         let bodies = 4000;
-        const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth * 2));
-        const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight * 2) );
+        const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth * 6));
+        const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight * 6) );
 
         const bodiesM = new Float64Array(bodies).map(() => 100);
         const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.25);
@@ -102,9 +102,9 @@
         bodiesY[0] =  window.innerHeight*3;
         bodiesAX[0] = 0;
         bodiesAY[0] = 0;
-        bodiesM[0] = 500000;
+        bodiesM[0] = 5000000;
 
-        let k = 6.674 * Math.pow(10, -11);
+        let k = 6.674 * Math.pow(10, -5);
         const inv_pi = 1 / Math.PI;
         const camera = {x: 0, y: 0, zoom: 1};
 
