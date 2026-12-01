@@ -30,7 +30,7 @@
         float diameter = a_radius * 2.0 * u_zoom;
 
         // Cull dots smaller than 1 pixel by pushing them outside clip space
-        if (diameter < 1.0) {
+        if (diameter < 0.5) {
           gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
           gl_PointSize = 0.0;
           return;
@@ -79,14 +79,14 @@
     gl.useProgram(program);
 
     // --- 2. Simulation Data ---
-    let bodies = 5000;
+    let bodies = 4000;
     const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth));
     const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight));
     const bodiesM = new Float64Array(bodies).map(() => 100);
     const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.125);
     const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 0.5) - 0.125);
 
-    let k = 6.674 * Math.pow(10, -11);
+    let k = .005//6.674 * Math.pow(10, -11);
     const inv_pi = 1 / Math.PI;
     const camera = { x: 0, y: 0, zoom: 1 };
 
@@ -127,13 +127,6 @@
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
 
-    function updateMovement() {
-      for (let i = 0; i < bodies; i++) {
-        bodiesX[i] += bodiesAX[i];
-        bodiesY[i] += bodiesAY[i];
-      }
-    }
-
     function updateForces() {
       for (let i = 0; i < bodies; i++) {
         let ax = 0;
@@ -153,10 +146,22 @@
             const forceFactor = k * bodiesM[j] * invDist3;
             ax += dx * forceFactor;
             ay += dy * forceFactor;
+          } else {
+            bodiesM[i] += bodiesM[j];
+            bodiesAX[i] += bodiesAX[j]/bodiesM[i];
+            bodiesAY[i] += bodiesAY[j]/bodiesM[i];
+            removeBodyAt[j];
           }
         }
         bodiesAX[i] += ax;
         bodiesAY[i] += ay;
+      }
+    }
+
+    function updateMovement() {
+      for (let i = 0; i < bodies; i++) {
+        bodiesX[i] += bodiesAX[i];
+        bodiesY[i] += bodiesAY[i];
       }
     }
 
