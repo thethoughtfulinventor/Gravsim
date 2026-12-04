@@ -94,7 +94,7 @@
         const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth * 6));
         const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight * 6));
 
-        const bodiesM = new Float64Array(bodies).map(() => Math.random() * 100);
+        const bodiesM = new Float64Array(bodies).map(() => Math.pow(10, Math.random() * 2));
         const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 3) - 1.5);
         const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 3) - 1.5);
 
