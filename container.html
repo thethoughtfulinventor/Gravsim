@@ -106,7 +106,7 @@
 
         let k = 6.674 * Math.pow(10, -6);
         const inv_pi = 1 / Math.PI;
-        const camera = {x: 0, y: 0, zoom: 1};
+        const camera = { x: 0, y: 0, zoom: 1 };
 
         // --- 3. WebGL Buffers & Locations ---
         // Interleaved Float32Array for GPU: [x0, y0, radius0, x1, y1, radius1, ...]
@@ -145,6 +145,36 @@
             gl.viewport(0, 0, canvas.width, canvas.height);
         }
 
+        function collisions() {
+            for (let x = 0; x < bodies; x++) {
+                let rI = Math.sqrt(bodiesM[i] * inv_pi);
+                for (let y = 0; y < bodies; y++) {
+
+                    const dx = bodiesX[x] - bodiesX[y];
+                    const dy = bodiesY[x] - bodiesY[y];
+                    const distSq = dx * dx + dy * dy;
+                    const dist = Math.sqrt(distSq);
+                    const rJ = Math.sqrt(bodiesM[x] * inv_pi);
+
+                    if (dist <= rI + rJ) {
+                        const mI = bodiesM[x];
+                        const mJ = bodiesM[y];
+                        const totalMass = mI + mJ;
+
+                        bodiesX[x] = (bodiesX[x] * mI + bodiesX[y] * mJ) / totalMass;
+                        bodiesY[x] = (bodiesY[x] * mI + bodiesY[y] * mJ) / totalMass;
+                        bodiesAX[x] = (bodiesAX[x] * mI + bodiesAX[y] * mJ) / totalMass;
+                        bodiesAY[x] = (bodiesAY[x] * mI + bodiesAY[y] * mJ) / totalMass;
+
+                        bodiesM[x] = totalMass;
+                        rI = Math.sqrt(totalMass * inv_pi); // Update radius for remaining checks
+
+                        removeBodyAt(y);
+                    }
+                }
+            }
+        }
+
         function updateForces() {
             for (let i = 0; i < bodies; i++) {
                 let ax = 0;
@@ -160,24 +190,10 @@
                     const rJ = Math.sqrt(bodiesM[j] * inv_pi);
 
                     if (dist > rI + rJ) {
-                        const invDist3 = 1 / distSq;
+                        const invDist3 = 1 / (distSq * dist);
                         const forceFactor = k * bodiesM[j] * invDist3;
                         ax += dx * forceFactor;
                         ay += dy * forceFactor;
-                    } else {
-                        const mI = bodiesM[i];
-                        const mJ = bodiesM[j];
-                        const totalMass = mI + mJ;
-
-                        bodiesX[i] = (bodiesX[i] * mI + bodiesX[j] * mJ) / totalMass;
-                        bodiesY[i] = (bodiesY[i] * mI + bodiesY[j] * mJ) / totalMass;
-                        bodiesAX[i] = (bodiesAX[i] * mI + bodiesAX[j] * mJ) / totalMass;
-                        bodiesAY[i] = (bodiesAY[i] * mI + bodiesAY[j] * mJ) / totalMass;
-
-                        bodiesM[i] = totalMass;
-                        rI = Math.sqrt(totalMass * inv_pi); // Update radius for remaining checks
-
-                        removeBodyAt(j);
                     }
                 }
                 bodiesAX[i] += ax;
@@ -222,12 +238,13 @@
             camera.zoom = Math.min(Math.max(camera.zoom * zoomFactor, 0.05), 50);
             camera.x = e.clientX - mouseWorldX * camera.zoom;
             camera.y = e.clientY - mouseWorldY * camera.zoom;
-        }, {passive: false});
+        }, { passive: false });
 
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
 
         function mainLoop() {
+            collisions();
             updateForces();
             updateMovement();
             drawBodies();
