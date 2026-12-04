@@ -147,7 +147,7 @@
 
         function collisions() {
             for (let x = 0; x < bodies; x++) {
-                let rI = Math.sqrt(bodiesM[i] * inv_pi);
+                let rI = Math.sqrt(bodiesM[x] * inv_pi);
                 for (let y = 0; y < bodies; y++) {
 
                     const dx = bodiesX[x] - bodiesX[y];
