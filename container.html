@@ -90,7 +90,7 @@
         gl.useProgram(program);
 
         // --- 2. Simulation Data ---
-        let bodies = 4000;
+        let bodies = 2000;
         const bodiesX = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerWidth * 6));
         const bodiesY = new Float64Array(bodies).map(() => Math.floor(Math.random() * window.innerHeight * 6));
 
@@ -104,7 +104,7 @@
         bodiesAY[0] = 0;
         bodiesM[0] = 500000;
 
-        let k = 6.674 * Math.pow(10, -6);
+        let k = 1;//6.674 * Math.pow(10, -6);
         const inv_pi = 1 / Math.PI;
         const camera = { x: 0, y: 0, zoom: 1 };
 
