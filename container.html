@@ -148,32 +148,35 @@
         function collisions() {
             for (let x = 0; x < bodies; x++) {
                 let rI = Math.sqrt(bodiesM[x] * inv_pi);
-                for (let y = 0; y < bodies; y++) {
 
+                for (let y = x + 1; y < bodies; y++) {
                     const dx = bodiesX[x] - bodiesX[y];
                     const dy = bodiesY[x] - bodiesY[y];
                     const distSq = dx * dx + dy * dy;
-                    const dist = Math.sqrt(distSq);
-                    const rJ = Math.sqrt(bodiesM[x] * inv_pi);
 
-                    if (dist <= rI + rJ) {
+                    const rJ = Math.sqrt(bodiesM[y] * inv_pi); // Fixed: bodiesM[y] instead of [x]
+                    const radSum = rI + rJ;
+
+                    if (distSq <= radSum * radSum) { // Avoids slow Math.sqrt()
                         const mI = bodiesM[x];
                         const mJ = bodiesM[y];
                         const totalMass = mI + mJ;
 
+                        // Conservation of center of mass and momentum
                         bodiesX[x] = (bodiesX[x] * mI + bodiesX[y] * mJ) / totalMass;
                         bodiesY[x] = (bodiesY[x] * mI + bodiesY[y] * mJ) / totalMass;
                         bodiesAX[x] = (bodiesAX[x] * mI + bodiesAX[y] * mJ) / totalMass;
                         bodiesAY[x] = (bodiesAY[x] * mI + bodiesAY[y] * mJ) / totalMass;
-
                         bodiesM[x] = totalMass;
-                        rI = Math.sqrt(totalMass * inv_pi); // Update radius for remaining checks
+
+                        rI = Math.sqrt(totalMass * inv_pi); // Update rI with new mass
 
                         removeBodyAt(y);
                     }
                 }
             }
         }
+
 
         function updateForces() {
             for (let i = 0; i < bodies; i++) {
