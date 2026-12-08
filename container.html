@@ -138,6 +138,35 @@
             }
         }
 
+        class QuadTree {
+            constructor(boundary, capacity = 1) {
+                this.boundary = boundary; // Rectangle object: { x, y, width, height }
+                this.capacity = capacity; // Max items before subdividing
+                this.points = [];         // Items stored in this quadrant
+                this.divided = false;     // Tracks if child quadrants exist
+
+                // Child quadrants (initialized on subdivide)
+                this.northwest = null;
+                this.northeast = null;
+                this.southwest = null;
+                this.southeast = null;
+            }
+        }
+
+        function buildTree(){
+            let minx = 0; let maxy = 0;
+            let miny = 0; let maxx = 0;
+            for(let i = 0; i <bodies; i++){
+                if(bodiesX[i] > maxx) maxx = bodiesX[i];
+                if(bodiesX[i] < minx) minx = bodiesX[i];
+                if(bodiesY[i] > maxxy) maxy = bodiesY[i];
+                if(bodiesY[i] < miny) miny = bodiesY[i];
+            }
+            let width = maxx - minx;
+            let height = mayy - miny;
+            console.log(width + " " + height);
+        }
+
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
@@ -286,7 +315,7 @@
             if (deltaTime >= frameInterval) {
                 // Keep timing aligned without accumulating missed frames
                 lastTime = currentTime - (deltaTime % frameInterval);
-
+                buildTree();
                 collisions();
                 updateForces();
                 updateMovement();
