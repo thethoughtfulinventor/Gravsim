@@ -93,8 +93,8 @@
         let bodies = 3000;
         const bodiesX = new Float64Array(bodies); const bodiesY = new Float64Array(bodies);
         for(let i = 0; i < bodies; i++){
-            bodiesX[i] = Math.random() *  window.innerWidth;
-            bodiesY[i] = Math.random() *  window.innerHeight;
+            bodiesX[i] = (Math.random()-.5) *  window.innerWidth;
+            bodiesY[i] = (Math.random()-.5) *  window.innerHeight;
         }
 
         const bodiesM = new Float64Array(bodies).map(() => 1 + 1000 * (Math.random() ** 10));
