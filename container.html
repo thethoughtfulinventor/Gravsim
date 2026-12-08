@@ -320,6 +320,7 @@
                         rI = Math.sqrt(totalMass * inv_pi); // Update rI with new mass
 
                         removeBodyAt(y);
+                        y--;
                     }
                 }
             }
@@ -425,7 +426,7 @@
                 // Keep timing aligned without accumulating missed frames
                 lastTime = currentTime - (deltaTime % frameInterval);
                 const tree = buildTree();
-                //collisions();
+                collisions();
                 updateForces(tree);
                 updateMovement();
                 drawBodies();
