@@ -94,9 +94,9 @@
         const bodiesX = new Float64Array(bodies); const bodiesY = new Float64Array(bodies);
         const bodiesM = new Float64Array(bodies);
         const bodiesAX = new Float64Array(bodies); const bodiesAY = new Float64Array(bodies);
-        for(let i = 0; i < bodies; i++){
-            bodiesX[i] = (Math.random()-.5) *  window.innerWidth*6;
-            bodiesY[i] = (Math.random()-.5) *  window.innerHeight*6;
+        for (let i = 0; i < bodies; i++) {
+            bodiesX[i] = (Math.random() - .5) * window.innerWidth * 6;
+            bodiesY[i] = (Math.random() - .5) * window.innerHeight * 6;
             bodiesM[i] = 1 + 1000 * (Math.random() ** 10);
             bodiesAX[i] = (Math.random() * 2) - .5;
             bodiesAY[i] = (Math.random() * 2) - .5;
@@ -235,6 +235,41 @@
             camera.x = e.clientX - mouseWorldX * camera.zoom;
             camera.y = e.clientY - mouseWorldY * camera.zoom;
         }, {passive: false});
+        let isPanning = false;
+        let lastMouseX = 0;
+        let lastMouseY = 0;
+
+        canvas.addEventListener("mousedown", (e) => {
+            // Optional: use e.button === 0 for left-click, or e.button === 1 for middle-click
+            if (e.button === 0) {
+                isPanning = true;
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+                canvas.style.cursor = "grabbing";
+            }
+        });
+
+        window.addEventListener("mousemove", (e) => {
+            if (!isPanning) return;
+
+            // Calculate how far the mouse moved in screen pixels
+            const dx = e.clientX - lastMouseX;
+            const dy = e.clientY - lastMouseY;
+
+            // Apply the delta directly to camera.x and camera.y
+            camera.x += dx;
+            camera.y += dy;
+
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+        });
+
+        window.addEventListener("mouseup", () => {
+            if (isPanning) {
+                isPanning = false;
+                canvas.style.cursor = "grab";
+            }
+        });
 
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
