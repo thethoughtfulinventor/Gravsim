@@ -326,13 +326,14 @@
         }
 
 
-        function updateForces() {
+        function updateForces(tree) {
+            if (!tree) return;
+
             for (let i = 0; i < bodies; i++) {
-                // Note: If bodiesAX/AY store velocity in your code, accumulate acceleration in temp variables first!
                 tree.calculateForce(i, 0.6, 2.0);
             }
-
         }
+
 
         function updateMovement() {
             for (let i = 0; i < bodies; i++) {
@@ -425,7 +426,7 @@
                 lastTime = currentTime - (deltaTime % frameInterval);
                 const tree = buildTree();
                 collisions();
-                updateForces();
+                updateForces(tree);
                 updateMovement();
                 drawBodies();
             }
