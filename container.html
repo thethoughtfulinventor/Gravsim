@@ -311,10 +311,14 @@
                         const totalMass = mI + mJ;
 
                         // Conservation of center of mass and momentum
-                        bodiesX[x] = (bodiesX[x] * mI + bodiesX[y] * mJ) / totalMass;
-                        bodiesY[x] = (bodiesY[x] * mI + bodiesY[y] * mJ) / totalMass;
-                        bodiesAX[x] = (bodiesAX[x] * mI + bodiesAX[y] * mJ) / totalMass;
-                        bodiesAY[x] = (bodiesAY[x] * mI + bodiesAY[y] * mJ) / totalMass;
+                        // Inside calculateForce:
+                        bodiesAX[i] += dx * force * dt;
+                        bodiesAY[i] += dy * force * dt;
+
+                        // Inside updateMovement:
+                        bodiesX[i] += bodiesAX[i] * dt;
+                        bodiesY[i] += bodiesY[i] * dt;
+
                         bodiesM[x] = totalMass;
 
                         rI = Math.sqrt(totalMass * inv_pi); // Update rI with new mass
