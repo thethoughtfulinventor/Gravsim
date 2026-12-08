@@ -92,7 +92,7 @@
         // --- 2. Simulation Data ---
         let bodies = 10000;
         const bodiesX = new Float64Array(bodies); const bodiesY = new Float64Array(bodies);
-        const bodiesM = new Float64Array(bodies);
+        const bodiesM = new Float64Array(bodies); const bodiesR = new Float64Array(bodies);
         const bodiesAX = new Float64Array(bodies); const bodiesAY = new Float64Array(bodies);
         for (let i = 0; i < bodies; i++) {
             bodiesX[i] = (Math.random() - .5) * window.innerWidth * 12;
@@ -100,6 +100,7 @@
             bodiesM[i] = 1 + 1000 * (Math.random() ** 10);
             bodiesAX[i] = (Math.random() * 2) - 1;
             bodiesAY[i] = (Math.random() * 2) - 1;
+            bodiesR[i] =  Math.sqrt(bodiesM[i] * inv_pi);
         }
 
         bodiesX[0] = 0;
@@ -107,6 +108,7 @@
         bodiesAX[0] = 0;
         bodiesAY[0] = 0;
         bodiesM[0] = 10000000;
+        bodiesR[0] = 100;
 
 
         let k = .2;//6.674 * Math.pow(10, -6);
@@ -301,15 +303,14 @@
 
         function collisions() {
             for (let x = 0; x < bodies; x++) {
-                let rI = Math.sqrt(bodiesM[x] * inv_pi);
 
                 for (let y = x + 1; y < bodies; y++) {
                     const dx = bodiesX[x] - bodiesX[y];
                     const dy = bodiesY[x] - bodiesY[y];
                     const distSq = dx * dx + dy * dy;
 
-                    const rJ = Math.sqrt(bodiesM[y] * inv_pi); // Fixed: bodiesM[y] instead of [x]
-                    const radSum = rI + rJ;
+
+                    const radSum = bodiesR[x] + bodiesR[y];
 
                     if (distSq <= radSum * radSum) { // Avoids slow Math.sqrt()
                         const mI = bodiesM[x];
