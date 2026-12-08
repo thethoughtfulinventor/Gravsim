@@ -151,28 +151,95 @@
                 this.southwest = null;
                 this.southeast = null;
             }
+
+            // Checks if (x, y) falls inside this quadrant's boundary
+            contains(x, y) {
+                const {x: bx, y: by, width, height} = this.boundary;
+                return (
+                    x >= bx &&
+                    x <= bx + width &&
+                    y >= by &&
+                    y <= by + height
+                );
+            }
+
+            // Splits the current quadrant into 4 equal sub-quadrants
+            subdivide() {
+                const {x, y, width, height} = this.boundary;
+                const halfW = width / 2;
+                const halfH = height / 2;
+
+                // Assumes (x, y) is the top-left corner of the boundary
+                this.northwest = new QuadTree({x: x, y: y, width: halfW, height: halfH}, this.capacity);
+                this.northeast = new QuadTree({x: x + halfW, y: y, width: halfW, height: halfH}, this.capacity);
+                this.southwest = new QuadTree({x: x, y: y + halfH, width: halfW, height: halfH}, this.capacity);
+                this.southeast = new QuadTree({x: x + halfW, y: y + halfH, width: halfW, height: halfH}, this.capacity);
+
+                this.divided = true;
+
+                // Move existing points down into the new children
+                for (const p of this.points) {
+                    this.insertIntoChildren(p.x, p.y, p.id);
+                }
+                this.points = [];
+            }
+
+            // Helper to route a point to whichever child contains it
+            insertIntoChildren(x, y, id) {
+                return (
+                    this.northwest.insert(x, y, id) ||
+                    this.northeast.insert(x, y, id) ||
+                    this.southwest.insert(x, y, id) ||
+                    this.southeast.insert(x, y, id)
+                );
+            }
+
+            insert(x, y, id) {
+                // 1. Ignore points outside this quadrant
+                if (!this.contains(x, y)) {
+                    return false;
+                }
+
+                // 2. If already subdivided, pass the point down to the children
+                if (this.divided) {
+                    return this.insertIntoChildren(x, y, id);
+                }
+
+                // 3. If there is still room in this leaf node, store it here
+                if (this.points.length < this.capacity) {
+                    this.points.push({x, y, id});
+                    return true;
+                }
+
+                // 4. Otherwise, subdivide and insert the new point into a child
+                this.subdivide();
+                return this.insertIntoChildren(x, y, id);
+            }
         }
 
         function buildTree() {
-            if (bodiesX.length === 0) return null; // Guard against empty arrays
+            if (bodies === 0) return null;
 
-            let minx = Infinity;
-            let maxx = -Infinity;
-            let miny = Infinity;
-            let maxy = -Infinity;
+            let minx = Infinity, maxx = -Infinity;
+            let miny = Infinity, maxy = -Infinity;
 
-            for (let i = 0; i < bodiesX.length; i++) {
+            // Loop up to `bodies` (active count), NOT `bodiesX.length`
+            for (let i = 0; i < bodies; i++) {
                 if (bodiesX[i] > maxx) maxx = bodiesX[i];
                 if (bodiesX[i] < minx) minx = bodiesX[i];
                 if (bodiesY[i] > maxy) maxy = bodiesY[i];
                 if (bodiesY[i] < miny) miny = bodiesY[i];
             }
 
-            let width = maxx - minx;
-            let height = maxy - miny;
+            // Barnes-Hut works best with a square bounding box
+            const size = Math.max(maxx - minx, maxy - miny);
+            const tree = new QuadTree({x: minx, y: miny, width: size, height: size});
 
-            const boundary = {x: minx, y: miny, width, height};
-            return new QuadTree(boundary);
+            for (let i = 0; i < bodies; i++) {
+                tree.insert(bodiesX[i], bodiesY[i], i);
+            }
+
+            return tree;
         }
 
         function resizeCanvas() {
@@ -323,7 +390,7 @@
             if (deltaTime >= frameInterval) {
                 // Keep timing aligned without accumulating missed frames
                 lastTime = currentTime - (deltaTime % frameInterval);
-                buildTree();
+                console.log(buildTree());
                 collisions();
                 updateForces();
                 updateMovement();
