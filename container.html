@@ -222,53 +222,27 @@
         }
 
         // --- 5. Events & Loop ---
-        canvas.addEventListener("wheel", (e) => {
-            e.preventDefault();
-            const zoomFactor = Math.exp((e.deltaY < 0 ? 1 : -1) * 0.1);
-            const mouseWorldX = (e.clientX - camera.x) / camera.zoom;
-            const mouseWorldY = (e.clientY - camera.y) / camera.zoom;
-            camera.zoom = Math.min(Math.max(camera.zoom * zoomFactor, 0.05), 50);
-            camera.x = e.clientX - mouseWorldX * camera.zoom;
-            camera.y = e.clientY - mouseWorldY * camera.zoom;
-        }, {passive: false});
-
-        window.addEventListener("resize", resizeCanvas);
-        resizeCanvas();
-
         const targetFPS = 60;
-        const fixedDeltaTime = 1000 / targetFPS; // 16.67ms per physics step
-        let lastTime = performance.now();
-        let accumulator = 0;
+        const frameInterval = 1000 / targetFPS; // 16.67ms per frame
+        let lastTime = 0;
 
         function mainLoop(currentTime) {
             requestAnimationFrame(mainLoop);
 
-            // Calculate time passed since last frame
-            let frameTime = currentTime - lastTime;
-            lastTime = currentTime;
+            const deltaTime = currentTime - lastTime;
 
-            // Prevent a "spiral of death" if the user switches tabs and comes back
-            if (frameTime > 250) {
-                frameTime = 250;
-            }
+            if (deltaTime >= frameInterval) {
+                // Keep timing aligned without accumulating missed frames
+                lastTime = currentTime - (deltaTime % frameInterval);
 
-            accumulator += frameTime;
-
-            // Run physics in strict, fixed-size chunks
-            while (accumulator >= fixedDeltaTime) {
                 collisions();
                 updateForces();
                 updateMovement();
-                accumulator -= fixedDeltaTime;
+                drawBodies();
             }
-
-            // Draw the current state
-            drawBodies();
         }
 
-        // Start the loop using requestAnimationFrame so currentTime is passed automatically
         requestAnimationFrame(mainLoop);
-
     </script>
 </body>
 
