@@ -239,7 +239,7 @@
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
 
-        const targetFPS = 60;
+        let targetFPS = 200;
         const frameInterval = 1000 / targetFPS; // 16.67ms per frame
         let lastTime = 0;
 
