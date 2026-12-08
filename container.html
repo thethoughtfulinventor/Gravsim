@@ -101,7 +101,7 @@
             bodiesM[i] = 1 + 1000 * (Math.random() ** 10);
             bodiesAX[i] = (Math.random() * 2) - 1;
             bodiesAY[i] = (Math.random() * 2) - 1;
-            bodiesR[i] =  Math.sqrt(bodiesM[i] * inv_pi);
+            bodiesR[i] = Math.sqrt(bodiesM[i] * inv_pi);
         }
 
         bodiesX[0] = 0;
@@ -141,6 +141,7 @@
                 bodiesX[i] = bodiesX[bodies];
                 bodiesY[i] = bodiesY[bodies];
                 bodiesM[i] = bodiesM[bodies];
+                bodiesR[i] = bodiesR[bodies]; // Keep radius array synced
                 bodiesAX[i] = bodiesAX[bodies];
                 bodiesAY[i] = bodiesAY[bodies];
             }
@@ -301,30 +302,39 @@
             gl.viewport(0, 0, canvas.width, canvas.height);
         }
 
+        function removeBodyAt(i) {
+            bodies--;
+            if (i !== bodies) {
+                bodiesX[i] = bodiesX[bodies];
+                bodiesY[i] = bodiesY[bodies];
+                bodiesM[i] = bodiesM[bodies];
+                bodiesR[i] = bodiesR[bodies]; // Keep radius array synced
+                bodiesAX[i] = bodiesAX[bodies];
+                bodiesAY[i] = bodiesAY[bodies];
+            }
+        }
+
         function collisions() {
             for (let x = 0; x < bodies; x++) {
-
                 for (let y = x + 1; y < bodies; y++) {
                     const dx = bodiesX[x] - bodiesX[y];
                     const dy = bodiesY[x] - bodiesY[y];
                     const distSq = dx * dx + dy * dy;
-
-
                     const radSum = bodiesR[x] + bodiesR[y];
 
-                    if (distSq <= radSum * radSum) { // Avoids slow Math.sqrt()
+                    if (distSq <= radSum * radSum) {
                         const mI = bodiesM[x];
                         const mJ = bodiesM[y];
                         const totalMass = mI + mJ;
 
-                        // Conservation of center of mass and momentum
                         bodiesX[x] = (bodiesX[x] * mI + bodiesX[y] * mJ) / totalMass;
                         bodiesY[x] = (bodiesY[x] * mI + bodiesY[y] * mJ) / totalMass;
                         bodiesAX[x] = (bodiesAX[x] * mI + bodiesAX[y] * mJ) / totalMass;
                         bodiesAY[x] = (bodiesAY[x] * mI + bodiesAY[y] * mJ) / totalMass;
                         bodiesM[x] = totalMass;
 
-                        rI = Math.sqrt(totalMass * inv_pi); // Update rI with new mass
+                        // Update the cached radius array directly
+                        bodiesR[x] = Math.sqrt(totalMass * inv_pi);
 
                         removeBodyAt(y);
                         y--;
@@ -332,6 +342,7 @@
                 }
             }
         }
+
 
 
         function updateForces(tree) {
