@@ -425,7 +425,7 @@
                 // Keep timing aligned without accumulating missed frames
                 lastTime = currentTime - (deltaTime % frameInterval);
                 const tree = buildTree();
-                collisions();
+                //collisions();
                 updateForces(tree);
                 updateMovement();
                 drawBodies();
