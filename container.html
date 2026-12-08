@@ -21,75 +21,65 @@
     <canvas id="myCanvas"></canvas>
     <script>
         const canvas = document.getElementById("myCanvas");
-        // Switched to webgl2 for native instanced rendering & crisp anti-aliasing
-        const gl = canvas.getContext("webgl2");
+        const gl = canvas.getContext("webgl");
 
         if (!gl) {
-            alert("WebGL 2 not supported");
+            alert("WebGL not supported");
         }
 
         // --- 1. Shaders ---
-        const vsSource = `#version 300 es
-            in vec2 a_quadVertex; // Static unit quad (-1 to +1)
-            in vec2 a_position;   // Per-instance position
-            in float a_radius;    // Per-instance radius
+        const vsSource = `
+      attribute vec2 a_position;
+      attribute float a_radius;
 
-            uniform vec2 u_resolution;
-            uniform vec2 u_camera;
-            uniform float u_zoom;
+      uniform vec2 u_resolution;
+      uniform vec2 u_camera;
+      uniform float u_zoom;
 
-            out vec2 v_uv;
+      void main() {
+        // Calculate screen diameter in pixels
+        float diameter = a_radius * 2.0 * u_zoom;
 
-            void main() {
-                float screenRadius = a_radius * u_zoom;
+        // Cull dots smaller than 1 pixel by pushing them outside clip space
+        if (diameter < 0.5) {
+          gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+          gl_PointSize = 0.0;
+          return;
+        }
 
-                // Cull circles smaller than 0.25px radius (0.5px diameter)
-                if (screenRadius < 0.25) {
-                    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-                    return;
-                }
+        // Apply camera pan and zoom
+        vec2 screenPos = (a_position * u_zoom) + u_camera;
 
-                // Calculate center in screen pixels and offset by quad vertex
-                vec2 centerScreen = (a_position * u_zoom) + u_camera;
-                vec2 pixelPos = centerScreen + (a_quadVertex * screenRadius);
+        // Convert pixel coordinates to WebGL clip space (-1.0 to +1.0)
+        vec2 zeroToOne = screenPos / u_resolution;
+        vec2 clipSpace = (zeroToOne * 2.0) - 1.0;
 
-                // Convert pixel coordinates to WebGL clip space (-1.0 to +1.0)
-                vec2 zeroToOne = pixelPos / u_resolution;
-                vec2 clipSpace = (zeroToOne * 2.0) - 1.0;
+        // Flip Y axis so (0,0) is top-left like 2D Canvas
+        gl_Position = vec4(clipSpace.x, -clipSpace.y, 0.0, 1.0);
+        gl_PointSize = diameter;
+      }
+    `;
 
-                // Flip Y axis so (0,0) is top-left like 2D Canvas
-                gl_Position = vec4(clipSpace.x, -clipSpace.y, 0.0, 1.0);
-                v_uv = a_quadVertex;
-            }
-        `;
+        const fsSource = `
+      precision mediump float;
 
-        const fsSource = `#version 300 es
-            precision mediump float;
-            in vec2 v_uv;
-            out vec4 outColor;
+      void main() {
+        // gl_PointCoord goes from (0.0, 0.0) to (1.0, 1.0) across the square point
+        vec2 coord = gl_PointCoord - vec2(0.5);
+        
+        // Discard pixels outside the circle radius (0.5)
+        if (length(coord) > 0.5) {
+          discard;
+        }
 
-            void main() {
-                float dist = length(v_uv);
-
-                // Zoom-independent smooth edge anti-aliasing
-                float delta = fwidth(dist);
-                float alpha = 1.0 - smoothstep(1.0 - delta, 1.0, dist);
-
-                if (alpha <= 0.0) {
-                    discard;
-                }
-
-                outColor = vec4(1.0, 1.0, 1.0, alpha);
-            }
-        `;
+        gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0); // White
+      }
+    `;
 
         function createShader(gl, type, source) {
             const shader = gl.createShader(type);
             gl.shaderSource(shader, source);
             gl.compileShader(shader);
-            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-                console.error(gl.getShaderInfoLog(shader));
-            }
             return shader;
         }
 
@@ -99,64 +89,38 @@
         gl.linkProgram(program);
         gl.useProgram(program);
 
-        // Enable blending for smooth circle edges
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-
         // --- 2. Simulation Data ---
         let bodies = 3000;
-        const bodiesX = new Float64Array(bodies);
-        const bodiesY = new Float64Array(bodies);
+        const bodiesX = new Float64Array(bodies); const bodiesY = new Float64Array(bodies);
         const bodiesM = new Float64Array(bodies);
-        const bodiesAX = new Float64Array(bodies);
-        const bodiesAY = new Float64Array(bodies);
-
-        for (let i = 0; i < bodies; i++) {
-            bodiesX[i] = (Math.random() - 0.5) * window.innerWidth * 6;
-            bodiesY[i] = (Math.random() - 0.5) * window.innerHeight * 6;
+        const bodiesAX = new Float64Array(bodies); const bodiesAY = new Float64Array(bodies);
+        for(let i = 0; i < bodies; i++){
+            bodiesX[i] = (Math.random()-.5) *  window.innerWidth*6;
+            bodiesY[i] = (Math.random()-.5) *  window.innerHeight*6;
             bodiesM[i] = 1 + 1000 * (Math.random() ** 10);
-            bodiesAX[i] = (Math.random() * 2) - 0.5;
-            bodiesAY[i] = (Math.random() * 2) - 0.5;
+            bodiesAX[i] = (Math.random() * 2) - .5;
+            bodiesAY[i] = (Math.random() * 2) - .5;
         }
 
-        let k = 0.2;
+
+        let k = .2;//6.674 * Math.pow(10, -6);
         const inv_pi = 1 / Math.PI;
-        const camera = {x: window.innerWidth / 2, y: window.innerHeight / 2, zoom: 0.5};
+        const camera = {x: window.innerWidth / 2, y: window.innerHeight / 2, zoom: .5};
 
         // --- 3. WebGL Buffers & Locations ---
-        // A) Static Unit Quad Buffer (2 triangles = 6 vertices)
-        const quadVertices = new Float32Array([
-            -1, -1,
-            1, -1,
-            -1, 1,
-            -1, 1,
-            1, -1,
-            1, 1
-        ]);
-        const quadBuffer = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, quadVertices, gl.STATIC_DRAW);
-
-        const quadLoc = gl.getAttribLocation(program, "a_quadVertex");
-        gl.enableVertexAttribArray(quadLoc);
-        gl.vertexAttribPointer(quadLoc, 2, gl.FLOAT, false, 0, 0);
-        // Divisor stays 0 (default) so all 6 vertices are drawn per instance
-
-        // B) Dynamic Interleaved Instance Buffer: [x0, y0, radius0, x1, y1, radius1, ...]
+        // Interleaved Float32Array for GPU: [x0, y0, radius0, x1, y1, radius1, ...]
         const gpuData = new Float32Array(bodies * 3);
-        const instanceBuffer = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, instanceBuffer);
+        const buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
 
         const posLoc = gl.getAttribLocation(program, "a_position");
         const radLoc = gl.getAttribLocation(program, "a_radius");
 
         gl.enableVertexAttribArray(posLoc);
-        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 12, 0);
-        gl.vertexAttribDivisor(posLoc, 1); // Advance once per circle
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 12, 0); // 2 floats, stride 12 bytes, offset 0
 
         gl.enableVertexAttribArray(radLoc);
-        gl.vertexAttribPointer(radLoc, 1, gl.FLOAT, false, 12, 8);
-        gl.vertexAttribDivisor(radLoc, 1); // Advance once per circle
+        gl.vertexAttribPointer(radLoc, 1, gl.FLOAT, false, 12, 8); // 1 float, stride 12 bytes, offset 8
 
         const resLoc = gl.getUniformLocation(program, "u_resolution");
         const camLoc = gl.getUniformLocation(program, "u_camera");
@@ -189,27 +153,29 @@
                     const dy = bodiesY[x] - bodiesY[y];
                     const distSq = dx * dx + dy * dy;
 
-                    const rJ = Math.sqrt(bodiesM[y] * inv_pi);
+                    const rJ = Math.sqrt(bodiesM[y] * inv_pi); // Fixed: bodiesM[y] instead of [x]
                     const radSum = rI + rJ;
 
-                    if (distSq <= radSum * radSum) {
+                    if (distSq <= radSum * radSum) { // Avoids slow Math.sqrt()
                         const mI = bodiesM[x];
                         const mJ = bodiesM[y];
                         const totalMass = mI + mJ;
 
+                        // Conservation of center of mass and momentum
                         bodiesX[x] = (bodiesX[x] * mI + bodiesX[y] * mJ) / totalMass;
                         bodiesY[x] = (bodiesY[x] * mI + bodiesY[y] * mJ) / totalMass;
                         bodiesAX[x] = (bodiesAX[x] * mI + bodiesAX[y] * mJ) / totalMass;
                         bodiesAY[x] = (bodiesAY[x] * mI + bodiesAY[y] * mJ) / totalMass;
                         bodiesM[x] = totalMass;
 
-                        rI = Math.sqrt(totalMass * inv_pi);
+                        rI = Math.sqrt(totalMass * inv_pi); // Update rI with new mass
+
                         removeBodyAt(y);
-                        y--; // Re-check swapped body at index y
                     }
                 }
             }
         }
+
 
         function updateForces() {
             for (let i = 0; i < bodies; i++) {
@@ -219,7 +185,7 @@
                     if (i === j) continue;
                     const dx = bodiesX[j] - bodiesX[i];
                     const dy = bodiesY[j] - bodiesY[i];
-                    const distSq = dx * dx + dy * dy + 0.01; // Small softening prevents division by zero
+                    const distSq = dx * dx + dy * dy;
                     const dist = Math.sqrt(distSq);
                     const invDist3 = 1 / (distSq * dist);
                     const forceFactor = k * bodiesM[j] * invDist3;
@@ -239,6 +205,7 @@
         }
 
         function drawBodies() {
+            // Pack Float64 physics arrays into Float32 GPU buffer
             for (let i = 0; i < bodies; i++) {
                 const idx = i * 3;
                 gpuData[idx] = bodiesX[i];
@@ -253,48 +220,47 @@
             gl.uniform2f(camLoc, camera.x, camera.y);
             gl.uniform1f(zoomLoc, camera.zoom);
 
-            // Bind the instance buffer before uploading updated data
-            gl.bindBuffer(gl.ARRAY_BUFFER, instanceBuffer);
+            // Upload active slice of bodies to GPU
             gl.bufferData(gl.ARRAY_BUFFER, gpuData.subarray(0, bodies * 3), gl.DYNAMIC_DRAW);
-
-            // Draw 6 vertices (1 quad) instanced `bodies` times
-            gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, bodies);
+            gl.drawArrays(gl.POINTS, 0, bodies);
         }
 
         // --- 5. Events & Loop ---
-        window.addEventListener("resize", resizeCanvas);
-        resizeCanvas();
-
         canvas.addEventListener("wheel", (e) => {
             e.preventDefault();
             const zoomFactor = Math.exp((e.deltaY < 0 ? 1 : -1) * 0.1);
             const mouseWorldX = (e.clientX - camera.x) / camera.zoom;
             const mouseWorldY = (e.clientY - camera.y) / camera.zoom;
-            camera.zoom *= zoomFactor;
+            camera.zoom = Math.min(Math.max(camera.zoom * zoomFactor, 0.05), 50);
             camera.x = e.clientX - mouseWorldX * camera.zoom;
             camera.y = e.clientY - mouseWorldY * camera.zoom;
         }, {passive: false});
-        // Click-and-drag panning
-        let isDragging = false;
-        let lastMouseX = 0, lastMouseY = 0;
-        canvas.addEventListener("mousedown", (e) => {
-            isDragging = true;
-            lastMouseX = e.clientX;
-            lastMouseY = e.clientY;
-        });
-        window.addEventListener("mousemove", (e) => {
-            if (!isDragging) return;
-            camera.x += e.clientX - lastMouseX;
-            camera.y += e.clientY - lastMouseY;
-            lastMouseX = e.clientX;
-            lastMouseY = e.clientY;
-        });
-        window.addEventListener("mouseup", () => isDragging = false);
-        function loop() {
-            collisions();
-            updateForces();
-            updateMovement();
-            drawBodies();
-            requestAnimationFrame(loop);
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        const targetFPS = 60;
+        const frameInterval = 1000 / targetFPS; // 16.67ms per frame
+        let lastTime = 0;
+
+        function mainLoop(currentTime) {
+            requestAnimationFrame(mainLoop);
+
+            const deltaTime = currentTime - lastTime;
+
+            if (deltaTime >= frameInterval) {
+                // Keep timing aligned without accumulating missed frames
+                lastTime = currentTime - (deltaTime % frameInterval);
+
+                collisions();
+                updateForces();
+                updateMovement();
+                drawBodies();
+            }
         }
-        requestAnimationFrame(loop);
+
+        requestAnimationFrame(mainLoop);;
+    </script>
+</body>
+
+</html>
