@@ -90,6 +90,7 @@
         gl.useProgram(program);
 
         // --- 2. Simulation Data ---
+        const inv_pi = 1 / Math.PI;
         let bodies = 10000;
         const bodiesX = new Float64Array(bodies); const bodiesY = new Float64Array(bodies);
         const bodiesM = new Float64Array(bodies); const bodiesR = new Float64Array(bodies);
@@ -112,7 +113,6 @@
 
 
         let k = .2;//6.674 * Math.pow(10, -6);
-        const inv_pi = 1 / Math.PI;
         const camera = {x: window.innerWidth / 2, y: window.innerHeight / 2, zoom: .5};
 
         // --- 3. WebGL Buffers & Locations ---
