@@ -145,6 +145,11 @@
                 this.points = [];         // Items stored in this quadrant
                 this.divided = false;     // Tracks if child quadrants exist
 
+                // Barnes-Hut mass properties
+                this.totalMass = 0;
+                this.WeightX = 0;         // Center of mass X
+                this.WeightY = 0;         // Center of mass Y
+
                 // Child quadrants (initialized on subdivide)
                 this.northwest = null;
                 this.northeast = null;
@@ -152,7 +157,6 @@
                 this.southeast = null;
             }
 
-            // Checks if (x, y) falls inside this quadrant's boundary
             contains(x, y) {
                 const {x: bx, y: by, width, height} = this.boundary;
                 return (
@@ -163,13 +167,14 @@
                 );
             }
 
-            // Splits the current quadrant into 4 equal sub-quadrants
             subdivide() {
                 const {x, y, width, height} = this.boundary;
                 const halfW = width / 2;
                 const halfH = height / 2;
 
-                // Assumes (x, y) is the top-left corner of the boundary
+                // Guard against infinite recursion if two bodies share exact coordinates
+                if (halfW < 1e-5) return false;
+
                 this.northwest = new QuadTree({x: x, y: y, width: halfW, height: halfH}, this.capacity);
                 this.northeast = new QuadTree({x: x + halfW, y: y, width: halfW, height: halfH}, this.capacity);
                 this.southwest = new QuadTree({x: x, y: y + halfH, width: halfW, height: halfH}, this.capacity);
@@ -177,14 +182,13 @@
 
                 this.divided = true;
 
-                // Move existing points down into the new children
                 for (const p of this.points) {
                     this.insertIntoChildren(p.x, p.y, p.id);
                 }
                 this.points = [];
+                return true;
             }
 
-            // Helper to route a point to whichever child contains it
             insertIntoChildren(x, y, id) {
                 return (
                     this.northwest.insert(x, y, id) ||
@@ -195,27 +199,68 @@
             }
 
             insert(x, y, id) {
-                // 1. Ignore points outside this quadrant
                 if (!this.contains(x, y)) {
                     return false;
                 }
 
-                // 2. If already subdivided, pass the point down to the children
+                // Update cumulative mass and weighted center of mass for this quadrant
+                const mass = bodiesM[id];
+                const newTotalMass = this.totalMass + mass;
+                this.WeightX = (this.WeightX * this.totalMass + x * mass) / newTotalMass;
+                this.WeightY = (this.WeightY * this.totalMass + y * mass) / newTotalMass;
+                this.totalMass = newTotalMass;
+
                 if (this.divided) {
                     return this.insertIntoChildren(x, y, id);
                 }
 
-                // 3. If there is still room in this leaf node, store it here
                 if (this.points.length < this.capacity) {
                     this.points.push({x, y, id});
                     return true;
                 }
 
-                // 4. Otherwise, subdivide and insert the new point into a child
-                this.subdivide();
-                return this.insertIntoChildren(x, y, id);
+                if (this.subdivide()) {
+                    return this.insertIntoChildren(x, y, id);
+                }
+
+                // Fallback if minimum quadrant size was reached
+                this.points.push({x, y, id});
+                return true;
+            }
+
+            // Calculates gravitational acceleration on body `i` using Barnes-Hut
+            calculateForce(i, theta = 0.5, softening = 1.0) {
+                if (this.totalMass === 0) return;
+
+                // If this is a leaf node containing only body `i` itself, skip self-gravity
+                if (!this.divided && this.points.length === 1 && this.points[0].id === i) {
+                    return;
+                }
+
+                const dx = this.WeightX - bodiesX[i];
+                const dy = this.WeightY - bodiesY[i];
+                const distSq = dx * dx + dy * dy;
+                const dist = Math.sqrt(distSq);
+
+                // Check Barnes-Hut threshold: width / distance < theta (or leaf node)
+                if (!this.divided || (this.boundary.width / dist) < theta) {
+                    const softenedDistSq = distSq + softening * softening;
+                    const invDist = 1 / Math.sqrt(softenedDistSq);
+                    const force = k * this.totalMass * invDist * invDist * invDist;
+
+                    bodiesAX[i] += dx * force;
+                    bodiesAY[i] += dy * force;
+                    return;
+                }
+
+                // Otherwise, recurse into child quadrants for higher accuracy
+                this.northwest.calculateForce(i, theta, softening);
+                this.northeast.calculateForce(i, theta, softening);
+                this.southwest.calculateForce(i, theta, softening);
+                this.southeast.calculateForce(i, theta, softening);
             }
         }
+
 
         function buildTree() {
             if (bodies === 0) return null;
@@ -283,22 +328,10 @@
 
         function updateForces() {
             for (let i = 0; i < bodies; i++) {
-                let ax = 0;
-                let ay = 0;
-                for (let j = 0; j < bodies; j++) {
-                    if (i === j) continue;
-                    const dx = bodiesX[j] - bodiesX[i];
-                    const dy = bodiesY[j] - bodiesY[i];
-                    const distSq = dx * dx + dy * dy;
-                    const dist = Math.sqrt(distSq);
-                    const invDist3 = 1 / (distSq * dist);
-                    const forceFactor = k * bodiesM[j] * invDist3;
-                    ax += dx * forceFactor;
-                    ay += dy * forceFactor;
-                }
-                bodiesAX[i] += ax;
-                bodiesAY[i] += ay;
+                // Note: If bodiesAX/AY store velocity in your code, accumulate acceleration in temp variables first!
+                tree.calculateForce(i, 0.6, 2.0);
             }
+
         }
 
         function updateMovement() {
@@ -390,7 +423,7 @@
             if (deltaTime >= frameInterval) {
                 // Keep timing aligned without accumulating missed frames
                 lastTime = currentTime - (deltaTime % frameInterval);
-                console.log(buildTree());
+                const tree = buildTree();
                 collisions();
                 updateForces();
                 updateMovement();
