@@ -367,7 +367,7 @@
                 const idx = i * 3;
                 gpuData[idx] = bodiesX[i];
                 gpuData[idx + 1] = bodiesY[i];
-                gpuData[idx + 2] = Math.sqrt(bodiesM[i] * inv_pi);
+                gpuData[idx + 2] = bodiesR[i];
             }
 
             gl.clearColor(0.0, 0.0, 0.0, 1.0);
