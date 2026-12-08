@@ -91,8 +91,11 @@
 
         // --- 2. Simulation Data ---
         let bodies = 3000;
-        const bodiesX = new Float64Array(bodies).map(() => Math.floor((Math.random()-0.5) * window.innerWidth * 6));
-        const bodiesY = new Float64Array(bodies).map(() => Math.floor((Math.random()-0.5) * window.innerHeight * 6));
+        const bodiesX = new Float64Array(bodies); const bodiesY = new Float64Array(bodies);
+        for(let i = 0; i < bodies; i++){
+            bodiesX[i] = 1 + 1000 * (Math.random() ** 10);
+            bodiesY[i] = 1 + 1000 * (Math.random() ** 10);
+        }
 
         const bodiesM = new Float64Array(bodies).map(() => 1 + 1000 * (Math.random() ** 10));
         const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 2) - .5);
@@ -101,7 +104,7 @@
 
         let k = .2;//6.674 * Math.pow(10, -6);
         const inv_pi = 1 / Math.PI;
-        const camera = {x: window.innerWidth / 2, y: window.innerHeight / 2, zoom: .05};
+        const camera = {x: window.innerWidth / 2, y: window.innerHeight / 2, zoom: .5};
 
         // --- 3. WebGL Buffers & Locations ---
         // Interleaved Float32Array for GPU: [x0, y0, radius0, x1, y1, radius1, ...]
