@@ -98,15 +98,10 @@
         const bodiesAX = new Float64Array(bodies).map(() => (Math.random() * 2) - .5);
         const bodiesAY = new Float64Array(bodies).map(() => (Math.random() * 2) - .5);
 
-       /* bodiesX[0] = window.innerWidth * 3;
-        bodiesY[0] = window.innerHeight * 3;
-        bodiesAX[0] = 0;
-        bodiesAY[0] = 0;
-        bodiesM[0] = 500000;
-        */
+
         let k = .2;//6.674 * Math.pow(10, -6);
         const inv_pi = 1 / Math.PI;
-        const camera = { x: 0, y: 0, zoom: 1 };
+        const camera = {x: window.innerWidth / 2, y: window.innerHeight / 2, zoom: .05};
 
         // --- 3. WebGL Buffers & Locations ---
         // Interleaved Float32Array for GPU: [x0, y0, radius0, x1, y1, radius1, ...]
@@ -182,22 +177,16 @@
             for (let i = 0; i < bodies; i++) {
                 let ax = 0;
                 let ay = 0;
-                let rI = Math.sqrt(bodiesM[i] * inv_pi);
-
                 for (let j = 0; j < bodies; j++) {
                     if (i === j) continue;
                     const dx = bodiesX[j] - bodiesX[i];
                     const dy = bodiesY[j] - bodiesY[i];
                     const distSq = dx * dx + dy * dy;
                     const dist = Math.sqrt(distSq);
-                    const rJ = Math.sqrt(bodiesM[j] * inv_pi);
-
-                    if (dist > rI + rJ) {
-                        const invDist3 = 1 / (distSq * dist);
-                        const forceFactor = k * bodiesM[j] * invDist3;
-                        ax += dx * forceFactor;
-                        ay += dy * forceFactor;
-                    }
+                    const invDist3 = 1 / (distSq * dist);
+                    const forceFactor = k * bodiesM[j] * invDist3;
+                    ax += dx * forceFactor;
+                    ay += dy * forceFactor;
                 }
                 bodiesAX[i] += ax;
                 bodiesAY[i] += ay;
@@ -241,7 +230,7 @@
             camera.zoom = Math.min(Math.max(camera.zoom * zoomFactor, 0.05), 50);
             camera.x = e.clientX - mouseWorldX * camera.zoom;
             camera.y = e.clientY - mouseWorldY * camera.zoom;
-        }, { passive: false });
+        }, {passive: false});
 
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
@@ -249,7 +238,7 @@
         function mainLoop() {
             collisions();
             updateForces();
-            updateMovement();
+            //updateMovement();
             drawBodies();
             requestAnimationFrame(mainLoop);
         }
