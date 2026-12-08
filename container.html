@@ -92,8 +92,8 @@
         // --- 2. Simulation Data ---
         const inv_pi = 1 / Math.PI;
         let bodies = 10000;
-        const bodiesX = new Float64Array(bodies); const bodiesY = new Float64Array(bodies);
-        const bodiesM = new Float64Array(bodies); const bodiesR = new Float64Array(bodies);
+        let bodiesX = new Float64Array(bodies); let bodiesY = new Float64Array(bodies);
+        const bodiesM = new Float64Array(bodies); let bodiesR = new Float64Array(bodies);
         const bodiesAX = new Float64Array(bodies); const bodiesAY = new Float64Array(bodies);
         for (let i = 0; i < bodies; i++) {
             bodiesX[i] = (Math.random() - .5) * window.innerWidth * 12;
