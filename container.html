@@ -235,15 +235,40 @@
         window.addEventListener("resize", resizeCanvas);
         resizeCanvas();
 
-        function mainLoop() {
-            collisions();
-            updateForces();
-            //updateMovement();
-            drawBodies();
+        const targetFPS = 60;
+        const fixedDeltaTime = 1000 / targetFPS; // 16.67ms per physics step
+        let lastTime = performance.now();
+        let accumulator = 0;
+
+        function mainLoop(currentTime) {
             requestAnimationFrame(mainLoop);
+
+            // Calculate time passed since last frame
+            let frameTime = currentTime - lastTime;
+            lastTime = currentTime;
+
+            // Prevent a "spiral of death" if the user switches tabs and comes back
+            if (frameTime > 250) {
+                frameTime = 250;
+            }
+
+            accumulator += frameTime;
+
+            // Run physics in strict, fixed-size chunks
+            while (accumulator >= fixedDeltaTime) {
+                collisions();
+                updateForces();
+                updateMovement();
+                accumulator -= fixedDeltaTime;
+            }
+
+            // Draw the current state
+            drawBodies();
         }
 
-        mainLoop();
+        // Start the loop using requestAnimationFrame so currentTime is passed automatically
+        requestAnimationFrame(mainLoop);
+
     </script>
 </body>
 
